@@ -1,0 +1,218 @@
+<!doctype html>
+<!--
+Copyright 2021 The Immersive Web Community Group
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+<html>
+     <head>
+          <meta charset='utf-8'>
+          <meta name='viewport' content='width=device-width, initial-scale=1, user-scalable=no'>
+          <meta name='mobile-web-app-capable' content='yes'>
+          <meta name='apple-mobile-web-app-capable' content='yes'>
+          <link rel='icon' type='image/ico' sizes='48x48' href='../favicon.ico'>
+          <link rel='stylesheet' href='common.css'>
+          <title>AR Presentation</title>
+     </head>
+     <body>
+          <header>
+               <details open>
+                    <summary>AR Presentation</summary>
+                    <p>
+                         To begin the presentation, use two gaze-following anchors to set bottom left and top right corners! After confirming, the presentation models will load and you can use left/right hand triggers to move between them. Grip triggers allow for rotation, thumb up or down to scale the object, and reset with thumbstick clicks.
+                         <a class="back" href="../presentation/slides/presentation.pdf">Open slides</a>
+                    </p>
+               </details>
+          </header>
+          <script type="importmap">
+               {
+                    "imports": {
+                         "three": "https://unpkg.com/three@v0.162.0/build/three.module.js",
+                         "three/addons/": "https://unpkg.com/three@v0.162.0/examples/jsm/"
+                    }
+               }
+     	</script>
+          <script type="module">
+               // Three.JS stuff
+               import * as THREE from 'three';
+               import { ARButton } from 'three/addons/webxr/ARButton.js';
+
+               // Bespoke scripts to control software logic
+               import * as AnchorSetup from '../js/states/presentation-anchor-setup.js';
+               import * as ConfirmAnchors from '../js/states/confirm-anchors.js';
+               import * as PresentationActive from '../js/states/presenter.js';
+
+               // Three globals
+               let container, camera, scene, raycaster, renderer, controller1, controller2;
+
+               // XR globals.
+               let xrButton = null;
+               let xrRefSpace = null;
+               let xrViewerSpace = null;
+               let headHitTestSource = null;
+
+               // script to make active
+               let activeScript;
+
+               let anchors = [];
+               let anchorsConverted = false;
+
+               function initXR() {
+                    container = document.createElement('div');
+                    scene = new THREE.Scene();
+                    camera = new THREE.PerspectiveCamera( 70, window.innerWidth / window.innerHeight, 0.01, 20 );
+                    const light = new THREE.HemisphereLight( 0xffffff, 0xbbbbff, 3 );
+				light.position.set( 0.5, 1, 0.25 );
+				scene.add(light);
+                    renderer = new THREE.WebGLRenderer( { antialias: true, alpha: true } );
+				renderer.setPixelRatio( window.devicePixelRatio );
+				renderer.setSize( window.innerWidth, window.innerHeight );
+				renderer.xr.enabled = true;
+                    
+				container.appendChild(renderer.domElement);
+
+                    document.querySelector('header').appendChild(
+                         ARButton.createButton(renderer, {requiredFeatures: ['local', 'hit-test', 'anchors']}));
+                    
+                    window.addEventListener( 'resize', onWindowResize );
+
+                    controller1 = renderer.xr.getController( 0 );
+				controller1.addEventListener( 'select', onSelect );
+				scene.add( controller1 );
+
+                    controller2 = renderer.xr.getController( 1 );
+				controller2.addEventListener( 'select', onSelect );
+				scene.add( controller2 );
+
+                    // define first script as Anchor setup
+                    activeScript = AnchorSetup;
+                    activeScript.startCurrentScene(scene);
+
+                    
+               }
+
+               let scriptName;
+               // abstracted onSelect for different scenes
+               function onSelect(event) {
+                    
+                    scriptName = activeScript.selectLogic(event, scene, anchors);
+               }
+
+               function controllerHandler(event) {
+                    console.log(event);
+               }
+
+               function onWindowResize() {
+				camera.aspect = window.innerWidth / window.innerHeight;
+				camera.updateProjectionMatrix();
+
+				renderer.setSize( window.innerWidth, window.innerHeight );
+			}
+
+               function animate() {
+                    // function that is called every available frame
+                    // calls the render function
+				renderer.setAnimationLoop(render);
+			}
+
+               
+               function render( timestamp, frame ) {
+				if ( frame ) {
+                         const referenceSpace = renderer.xr.getReferenceSpace();
+					const session = renderer.xr.getSession();
+
+                         // set up xr environment vars
+                         // we have to run here because of how ARButton works :/
+                         if (!xrRefSpace) {
+                              session.requestReferenceSpace('local').then((refSpace) => {
+                                   xrRefSpace = refSpace;
+                              });
+                         }
+                         if (!headHitTestSource) {
+                              session.requestReferenceSpace('viewer').then(
+                                   function(referenceSpace) {
+                                        session.requestHitTestSource(
+                                             {space: referenceSpace}).then(function(source) {
+                                                  headHitTestSource = source;
+                                             });
+                              });
+                         }
+                         
+					activeScript.frameLogic(frame, xrRefSpace, headHitTestSource, anchors);
+
+				}
+
+				renderer.render( scene, camera );
+                    
+                    // change script 
+                    // if anchor promises are not converted, we must do so
+                    if (!anchorsConverted) {
+                         // we only need to convert if setup scene is exiting
+                         if (activeScript === AnchorSetup) { 
+                              if (scriptName === "ConfirmAnchors") {
+                                   convertAnchorPromises();
+                              }
+                         }
+                    }
+                    else {
+                         // check if we should move onto next script with non-empty str
+                         if (scriptName) {
+                              // setting a boolean flag in each script, only exiting
+                              // anchor setup should return true
+                              anchorsConverted = activeScript.exitScript();
+                              if (scriptName === "AnchorSetup") {
+                                   activeScript = AnchorSetup;
+                                   // only resetting anchors for setup scene
+                                   anchors = [];
+                              }
+                              else if (scriptName === "ConfirmAnchors") {
+                                   activeScript = ConfirmAnchors;
+                              }
+                              else if (scriptName === "PresentationActive") {
+                                   activeScript = PresentationActive;
+                              }
+                              // handle default case just in case
+                              else {
+                                   activeScript = AnchorSetup;
+                                   anchors = [];
+                              }
+                              activeScript.startCurrentScene(scene, anchors, renderer);
+                              scriptName = "";
+                         }
+                         
+                         
+                    }
+
+			}
+
+               async function convertAnchorPromises() {
+                    await Promise.all(anchors).then((anchorValues) => {
+                         // replace the promised anchors with the actual objects
+                         anchors = anchorValues;
+                    }).catch((error) => {
+                         console.error('Error:', error);
+                    });
+                    anchorsConverted = true;
+               }
+
+               // Start the XR application.
+               initXR();
+               animate();
+          </script>
+     </body>
+</html>

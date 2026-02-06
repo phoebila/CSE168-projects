@@ -1,0 +1,11 @@
+Model Information:
+* title:	jointed hands BJD
+* source:	https://sketchfab.com/3d-models/jointed-hands-bjd-25da42bebf7b4f70994e9f8f0e9fe1c5
+* author:	zacko (https://sketchfab.com/zacko)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "jointed hands BJD" (https://sketchfab.com/3d-models/jointed-hands-bjd-25da42bebf7b4f70994e9f8f0e9fe1c5) by zacko (https://sketchfab.com/zacko) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

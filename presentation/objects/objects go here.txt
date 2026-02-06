@@ -1,0 +1,1 @@
+create a folder with an int number (0, 1, 2, ...) and make sure file is called scene.gltf
