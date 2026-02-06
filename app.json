@@ -1,0 +1,100 @@
+{
+	"metadata": {
+		"type": "App"
+	},
+	"project": {
+		"shadows": true,
+		"shadowType": 1,
+		"vr": true,
+		"toneMapping": 0,
+		"toneMappingExposure": 1
+	},
+	"camera": {
+		"metadata": {
+			"version": 4.6,
+			"type": "Object",
+			"generator": "Object3D.toJSON"
+		},
+		"object": {
+			"uuid": "522a9462-5cb4-44c5-bdb9-3050a685867d",
+			"type": "PerspectiveCamera",
+			"name": "Camera",
+			"layers": 1,
+			"matrix": [0.4713283641737218,5.551115123125783e-17,0.8819578068849572,0,0.5946934877486068,0.7384685587295774,-0.3178110183698142,0,-0.6512981105106335,0.6742879116281565,0.3480611777797378,0,-20,20,10,1],
+			"up": [0,1,0],
+			"fov": 50,
+			"zoom": 1,
+			"near": 0.01,
+			"far": 1000,
+			"focus": 10,
+			"aspect": 1.8305084745762712,
+			"filmGauge": 35,
+			"filmOffset": 0
+		}
+	},
+	"scene": {
+		"metadata": {
+			"version": 4.6,
+			"type": "Object",
+			"generator": "Object3D.toJSON"
+		},
+		"geometries": [
+			{
+				"uuid": "807827a2-bcbd-46a2-ae6f-2c43b6d1c745",
+				"type": "BoxGeometry",
+				"width": 1,
+				"height": 1,
+				"depth": 1,
+				"widthSegments": 1,
+				"heightSegments": 1,
+				"depthSegments": 1
+			}],
+		"materials": [
+			{
+				"uuid": "c2c57ef9-e626-4633-a960-54d80144ce0f",
+				"type": "MeshBasicMaterial",
+				"color": 16744448,
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"blendColor": 0
+			}],
+		"object": {
+			"uuid": "6579c72d-9ef0-4da5-bd84-fc47c3e959b7",
+			"type": "Scene",
+			"name": "Scene",
+			"layers": 1,
+			"matrix": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
+			"up": [0,1,0],
+			"background": 7105644,
+			"children": [
+				{
+					"uuid": "2ba2e903-296e-4e4f-a60f-9e99d3aaf0f5",
+					"type": "Mesh",
+					"name": "Box",
+					"layers": 1,
+					"matrix": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
+					"up": [0,1,0],
+					"geometry": "807827a2-bcbd-46a2-ae6f-2c43b6d1c745",
+					"material": "c2c57ef9-e626-4633-a960-54d80144ce0f"
+				},
+				{
+					"uuid": "6d413ebd-8feb-4e0e-8545-15998f58bdd3",
+					"type": "PerspectiveCamera",
+					"name": "PerspectiveCamera",
+					"layers": 1,
+					"matrix": [1,0,0,0,0,0.8646451816673218,-0.5023830309828189,0,0,0.5023830309828189,0.8646451816673218,0,0,2.968006455579939,5,1],
+					"up": [0,1,0],
+					"fov": 50,
+					"zoom": 1,
+					"near": 0.1,
+					"far": 2000,
+					"focus": 10,
+					"aspect": 1,
+					"filmGauge": 35,
+					"filmOffset": 0
+				}]
+		}
+	},
+	"scripts": {},
+	"environment": null
+}
